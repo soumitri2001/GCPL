@@ -1,5 +1,4 @@
-name: txtinv
-prefix: /playpen-storage/soumitri/env/anaconda3/envs/txtinv
+name: gcpl
 channels:
   - pytorch
   - defaults

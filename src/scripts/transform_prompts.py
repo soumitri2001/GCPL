@@ -3,7 +3,7 @@ import os
 import glob
 import pandas as pd
 
-'''this script converts classname-based prompts into TI token-based prompts'''
+'''this script converts classname-based prompts into GCPL token-based prompts'''
 
 if __name__ == '__main__':
 
@@ -16,7 +16,7 @@ if __name__ == '__main__':
     # DATASET = 'skin' # replace this for each dataset
 
     src_csv_file = "./prompts/{}_prompts.csv"
-    dest_csv_file = "./prompts_textinv/{}_prompts.csv"
+    dest_csv_file = "./prompts_gcpl/{}_prompts.csv"
 
     prompts_df = pd.read_csv(src_csv_file.format(DATASET))
     new_df = {

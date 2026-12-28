@@ -168,7 +168,7 @@ def parse_args(new_args: dict):
     #     "--num_vectors",
     #     type=int,
     #     default=1,
-    #     help="How many textual inversion vectors shall be used to learn the concept.",
+    #     help="How many GCPL vectors shall be used to learn the concept.",
     # )
 
     # new arg -- templates
@@ -221,7 +221,7 @@ def parse_args(new_args: dict):
     # parser.add_argument(
     #     "--output_dir",
     #     type=str,
-    #     default="text-inversion-model",
+    #     default="gcpl-model",
     #     help="The output directory where the model predictions and checkpoints will be written.",
     # )
     # parser.add_argument("--seed", type=int, default=1, help="A seed for reproducible training.")
@@ -508,7 +508,7 @@ class GCPLDataset(Dataset):
         return example
 
 
-'''main function to run textual inversion'''
+'''main function to run GCPL'''
 
 def run_gcpl_single_class(new_args: dict):
     args = parse_args(new_args)
@@ -725,7 +725,7 @@ def run_gcpl_single_class(new_args: dict):
     # We need to initialize the trackers we use, and also store our configuration.
     # The trackers initializes automatically on the main process.
     if accelerator.is_main_process:
-        accelerator.init_trackers("textual_inversion", config=vars(args))
+        accelerator.init_trackers("gcpl", config=vars(args))
 
     # Train!
     total_batch_size = args.train_batch_size * accelerator.num_processes * args.gradient_accumulation_steps

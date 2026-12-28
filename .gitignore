@@ -2,6 +2,10 @@
 __pycache__/
 .generated/
 .cache*/
+.images_*/
+saved_embeds/
+fewshot_results/
+prompts_gcpl/
 CompVis/
 datasets/
 slurm/

@@ -191,7 +191,7 @@ def main():
         OUT_DIR = args.embeds_path.replace("saved_embeds", "fewshot_results")
         run_folder = osp.join(OUT_DIR, name, f"{args.worker_idx + 1}_{args.n_workers}")
     
-    elif 'multiclass' in args.embeds_path:
+    elif 'comple' in args.embeds_path:
         OUT_DIR = args.embeds_path.replace('saved_embeds', 'fewshot_results')
         run_folder = osp.join(OUT_DIR, name, f"{args.worker_idx + 1}_{args.n_workers}")
         
@@ -213,8 +213,8 @@ def main():
     target_dataset = get_target_dataset(args.dataset, train=args.split == 'train', transform=transform)
     num_classes = len(target_dataset.class_to_idx)
 
-    # load prompt file (### change to new csv file with TI token format)
-    prompts_df = pd.read_csv(osp.join('prompts_textinv', f'{args.dataset}_prompts.csv'))
+    # load prompt file (### change to new csv file with GCPL token format)
+    prompts_df = pd.read_csv(osp.join('prompts_gcpl', f'{args.dataset}_prompts.csv'))
     assert 'prompt' in prompts_df.keys()
     
     # set up prompts
@@ -238,7 +238,7 @@ def main():
     
     
     #### following code derived from: https://github.com/huggingface/diffusers/blob/v0.25.1/src/diffusers/loaders/textual_inversion.py#L401 ####
-    '''this code follows the exact steps for loading TI embeds as in TI script'''
+    '''this code follows the exact steps for loading GCPL embeds as in GCPL script'''
 
     is_multi_vector = False
     num_vectors = 1
@@ -272,7 +272,7 @@ def main():
     expected_emb_dim = text_encoder.get_input_embeddings().weight.shape[-1]
     if any(expected_emb_dim != emb.shape[-1] for emb in embeddings):
         raise ValueError(
-            f"Loaded embeddings are of incorrect shape. Expected each textual inversion embedding " \
+            f"Loaded embeddings are of incorrect shape. Expected each GCPL embedding " \
             f"to be of shape {input_embeddings.shape[-1]}, but are {embeddings.shape[-1]} "
         )
 

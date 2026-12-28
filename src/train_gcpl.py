@@ -8,7 +8,6 @@ import torch
 import torchvision.transforms as torch_transforms
 from torchvision.transforms.functional import InterpolationMode
 from diffusion.datasets import get_target_dataset
-from safetensors.torch import load_file
 from gcpl import run_gcpl_single_class
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -106,11 +105,11 @@ def main():
     parser.add_argument('--interpolation', type=str, default='bicubic', help='Resize interpolation type')
     parser.add_argument('--resolution', type=int, default=512, choices=[128, 256, 512], help='image dimensions')
 
-    # textual inversion args
-    parser.add_argument('--num_vectors', type=int, default=1, help='nos of vectors to learn for TI')
-    parser.add_argument('--batch_size', type=int, default=1, help='training batch size for TI')
-    parser.add_argument('--lrate', type=float, default=5.0e-04, help='learning rate for TI')
-    parser.add_argument('--iters', type=int, default=500, help='nos of training iterations for TI')
+    # GCPL args
+    parser.add_argument('--num_vectors', type=int, default=1, help='nos of vectors to learn for GCPL')
+    parser.add_argument('--batch_size', type=int, default=1, help='training batch size for GCPL')
+    parser.add_argument('--lrate', type=float, default=5.0e-04, help='learning rate for GCPL')
+    parser.add_argument('--iters', type=int, default=500, help='nos of training iterations for GCPL')
 
     # distributed training args -- divides into subsets of classes
     parser.add_argument('--n_workers', type=int, default=1, help='Number of workers to split the dataset across')
@@ -176,7 +175,7 @@ def main():
 
         print(f'current support set class: {cls_name} | len of support set: {len(os.listdir(root_dir))}')
 
-        # run textual inversion script using cache folder as the root directory
+        # run GCPL script using cache folder as the root directory
         log_dir = f'.cache_vanilla/debug/logs_{args.dataset}-{args.worker_idx}'
         placeholder_token = "<" + cls_name.replace(' ', '&') + ">"
 
@@ -191,7 +190,7 @@ def main():
             print(f'{placeholder_token} embedding found in {dest_root}! Skipping...')
         
         else:
-            '''params to be passed for running TI script'''
+            '''params to be passed for running GCPL script'''
             gcpl_params = {
                 # current args
                 'dataset' : args.dataset,
@@ -200,7 +199,7 @@ def main():
                 'worker_idx' : args.worker_idx,
                 'seed' : args.seed,
 
-                # textual inversion args
+                # GCPL args
                 'templates' : templates,
                 'train_data_dir' : root_dir,
                 'num_vectors' : args.num_vectors,
@@ -219,10 +218,9 @@ def main():
             run_gcpl_single_class(new_args=gcpl_params)
 
             # move the saved embedding in a different folder and delete cache folder
-            saved_embedding = load_file(osp.join(gcpl_params['output_dir'], 'learned_embeds.safetensors'))
-            assert placeholder_token in saved_embedding.keys()
-            embedding = saved_embedding[placeholder_token]
-            print(f'token of embedding: {saved_embedding.keys()} | shape of embedding: {embedding.shape}')
+            embedding_path = osp.join(gcpl_params['output_dir'], 'embeds', f'{placeholder_token}.pth')
+            embedding = torch.load(embedding_path)
+            print(f'token of embedding: {placeholder_token} | shape of embedding: {embedding.shape}')
 
             new_embed_path = osp.join(dest_root, f'{placeholder_token}.pth')
             torch.save(embedding, new_embed_path)
